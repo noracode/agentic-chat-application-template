@@ -10,6 +10,8 @@ function createMockMessage(role: string, content: string): Message {
     conversationId: "550e8400-e29b-41d4-a716-446655440000",
     role,
     content,
+    reactions: null,
+    suggestedReactions: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };

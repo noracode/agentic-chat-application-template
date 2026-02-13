@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/core/database/client";
 
@@ -60,4 +60,25 @@ export async function createMessage(data: NewMessage): Promise<Message> {
     throw new Error("Failed to create message");
   }
   return message;
+}
+
+export async function updateMessageReactions(
+  messageId: string,
+  emoji: string,
+): Promise<Message | undefined> {
+  const results = await db
+    .update(messages)
+    .set({
+      reactions: sql`
+        jsonb_set(
+          COALESCE(reactions, '{}'::jsonb),
+          '{${sql.raw(emoji)}}',
+          (COALESCE(reactions->>'${sql.raw(emoji)}', '0')::int + 1)::text::jsonb
+        )
+      `,
+      updatedAt: new Date(),
+    })
+    .where(eq(messages.id, messageId))
+    .returning();
+  return results[0];
 }

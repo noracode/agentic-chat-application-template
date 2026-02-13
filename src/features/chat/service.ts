@@ -3,6 +3,7 @@ import { getLogger } from "@/core/logging";
 import { ConversationNotFoundError } from "./errors";
 import type { Conversation, Message } from "./models";
 import * as repository from "./repository";
+import { suggestReactions } from "./sentiment";
 
 const logger = getLogger("chat.service");
 
@@ -72,9 +73,30 @@ export async function addMessage(
 ): Promise<Message> {
   logger.info({ conversationId, role }, "message.add_started");
 
-  const message = await repository.createMessage({ conversationId, role, content });
+  const suggestedReactions = suggestReactions(content);
+
+  const message = await repository.createMessage({
+    conversationId,
+    role,
+    content,
+    suggestedReactions,
+  });
 
   logger.info({ conversationId, messageId: message.id }, "message.add_completed");
+  return message;
+}
+
+export async function addReactionToMessage(messageId: string, emoji: string): Promise<Message> {
+  logger.info({ messageId, emoji }, "message.reaction_started");
+
+  const message = await repository.updateMessageReactions(messageId, emoji);
+
+  if (!message) {
+    logger.error({ messageId }, "message.reaction_failed");
+    throw new Error(`Message not found: ${messageId}`);
+  }
+
+  logger.info({ messageId, emoji }, "message.reaction_completed");
   return message;
 }
 

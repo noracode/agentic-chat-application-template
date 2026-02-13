@@ -24,6 +24,7 @@ export function ChatLayout() {
     createNewChat,
     renameConversation,
     deleteConversation,
+    addReaction,
   } = useChat();
 
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -80,6 +81,7 @@ export function ChatLayout() {
             messages={messages}
             streamingContent={streamingContent}
             isStreaming={isStreaming}
+            onReact={addReaction}
           />
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8">

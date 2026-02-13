@@ -11,15 +11,23 @@ interface Message {
   id: string;
   role: string;
   content: string;
+  reactions?: Record<string, number> | null;
+  suggestedReactions?: string[] | null;
 }
 
 interface MessageListProps {
   messages: Message[];
   streamingContent: string;
   isStreaming: boolean;
+  onReact?: (messageId: string, emoji: string) => void;
 }
 
-export function MessageList({ messages, streamingContent, isStreaming }: MessageListProps) {
+export function MessageList({
+  messages,
+  streamingContent,
+  isStreaming,
+  onReact,
+}: MessageListProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollToBottom, isScrolledToBottom } = useAutoScroll(containerRef);
   const prevMessageCountRef = useRef(messages.length);
@@ -46,7 +54,15 @@ export function MessageList({ messages, streamingContent, isStreaming }: Message
     <div ref={containerRef} className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-3xl py-4">
         {messages.map((message) => (
-          <MessageBubble key={message.id} role={message.role} content={message.content} />
+          <MessageBubble
+            key={message.id}
+            id={message.id}
+            role={message.role}
+            content={message.content}
+            reactions={message.reactions ?? null}
+            suggestedReactions={message.suggestedReactions ?? null}
+            {...(onReact ? { onReact } : {})}
+          />
         ))}
         {isStreaming && streamingContent && (
           <div className="flex gap-3 px-4 py-3">

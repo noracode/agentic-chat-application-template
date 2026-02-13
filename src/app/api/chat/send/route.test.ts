@@ -15,6 +15,8 @@ const mockMessage: Message = {
   conversationId: "conv-123",
   role: "user",
   content: "Hello",
+  reactions: null,
+  suggestedReactions: null,
   createdAt: new Date("2024-01-01"),
   updatedAt: new Date("2024-01-01"),
 };

@@ -10,6 +10,8 @@ interface ChatMessage {
   conversationId: string;
   role: string;
   content: string;
+  reactions?: Record<string, number> | null;
+  suggestedReactions?: string[] | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -240,6 +242,41 @@ export function useChat() {
     [activeConversationId, removeItem],
   );
 
+  const addReaction = useCallback(async (messageId: string, emoji: string) => {
+    try {
+      const res = await fetch(`/api/chat/messages/${messageId}/reactions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emoji }),
+      });
+
+      if (res.ok) {
+        const { message } = (await res.json()) as { message: ChatMessage };
+        setMessages((prev) =>
+          prev.map((m) => {
+            if (m.id !== messageId) {
+              return m;
+            }
+            return {
+              id: m.id,
+              conversationId: m.conversationId,
+              role: m.role,
+              content: m.content,
+              reactions: message.reactions ?? null,
+              suggestedReactions: message.suggestedReactions ?? null,
+              createdAt: m.createdAt,
+              updatedAt: m.updatedAt,
+            };
+          }),
+        );
+      } else {
+        toast.error("Failed to add reaction");
+      }
+    } catch {
+      toast.error("Failed to add reaction");
+    }
+  }, []);
+
   return {
     conversations,
     activeConversationId,
@@ -252,5 +289,6 @@ export function useChat() {
     createNewChat,
     renameConversation,
     deleteConversation,
+    addReaction,
   };
 }

@@ -79,6 +79,8 @@ async function setup() {
       "conversation_id" uuid NOT NULL REFERENCES "${p("chat_conversations")}"("id") ON DELETE CASCADE,
       "role" text NOT NULL,
       "content" text NOT NULL,
+      "reactions" jsonb DEFAULT '{}'::jsonb,
+      "suggested_reactions" jsonb DEFAULT '[]'::jsonb,
       "created_at" timestamp DEFAULT now() NOT NULL,
       "updated_at" timestamp DEFAULT now() NOT NULL
     )

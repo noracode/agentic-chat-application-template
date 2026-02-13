@@ -22,6 +22,7 @@ export { CreateConversationSchema, SendMessageSchema, UpdateConversationSchema }
 // Service functions (public API)
 export {
   addMessage,
+  addReactionToMessage,
   createConversation,
   deleteConversation,
   generateTitleFromMessage,

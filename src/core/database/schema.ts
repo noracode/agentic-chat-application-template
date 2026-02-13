@@ -1,4 +1,4 @@
-import { boolean, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /**
  * Table name prefix for multi-tenant workshop environments.
@@ -83,5 +83,7 @@ export const chatMessages = pgTable(t("chat_messages"), {
     .references(() => chatConversations.id, { onDelete: "cascade" }),
   role: text("role").notNull(),
   content: text("content").notNull(),
+  reactions: jsonb("reactions").$type<Record<string, number>>().default({}),
+  suggestedReactions: jsonb("suggested_reactions").$type<string[]>().default([]),
   ...timestamps,
 });
